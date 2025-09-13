@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Cropper</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Video Cropper</h1>
+            <p>Upload a video, specify the crop dimensions, and download the result.</p>
+        </header>
+
+        <main>
+            <div class="settings-panel">
+                <div class="control-group">
+                    <label for="videoUpload">1. Upload Video:</label>
+                    <input type="file" id="videoUpload" accept="video/*">
+                </div>
+                
+                <div id="cropControls" class="hidden">
+                    <h2>2. Crop Settings</h2>
+                    <div class="crop-inputs">
+                        <div class="input-field">
+                            <label for="cropX">X:</label>
+                            <input type="number" id="cropX" value="0" min="0">
+                        </div>
+                        <div class="input-field">
+                            <label for="cropY">Y:</label>
+                            <input type="number" id="cropY" value="0" min="0">
+                        </div>
+                        <div class="input-field">
+                            <label for="cropWidth">Width:</label>
+                            <input type="number" id="cropWidth" value="100" min="1">
+                        </div>
+                        <div class="input-field">
+                            <label for="cropHeight">Height:</label>
+                            <input type="number" id="cropHeight" value="100" min="1">
+                        </div>
+                    </div>
+                     <p id="videoDimensions"></p>
+                </div>
+
+                <div class="actions">
+                    <button id="cropButton" disabled>3. Crop Video</button>
+                    <div id="status" class="hidden"></div>
+                </div>
+            </div>
+
+            <div class="video-section">
+                <div class="video-wrapper">
+                    <h3>Original Video</h3>
+                    <video id="videoPlayer" controls></video>
+                </div>
+                <div class="video-wrapper">
+                    <h3>Cropped Result</h3>
+                    <div id="result-container">
+                        <p>Your cropped video will appear here.</p>
+                         <a id="downloadLink" class="hidden" download="cropped-video.webm">Download Video</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- This canvas is used for processing and is not displayed -->
+            <canvas id="outputCanvas" style="display:none;"></canvas>
+        </main>
+    </div>
+    <script type="module" src="script.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
