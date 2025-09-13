@@ -22,6 +22,7 @@
                 
                 <div id="cropControls" class="hidden">
                     <h2>2. Crop Settings</h2>
+                    <p class="instructions">Click and drag on the original video to select a crop area, or enter values manually.</p>
                     <div class="crop-inputs">
                         <div class="input-field">
                             <label for="cropX">X:</label>
@@ -50,8 +51,18 @@
             </div>
 
             <div class="video-section">
-                <div class="video-wrapper">
+                <div class="video-wrapper" id="videoContainer">
                     <h3>Original Video</h3>
+                    <div id="selectionBox" class="hidden">
+                        <div class="handle" data-handle="nw"></div>
+                        <div class="handle" data-handle="n"></div>
+                        <div class="handle" data-handle="ne"></div>
+                        <div class="handle" data-handle="w"></div>
+                        <div class="handle" data-handle="e"></div>
+                        <div class="handle" data-handle="sw"></div>
+                        <div class="handle" data-handle="s"></div>
+                        <div class="handle" data-handle="se"></div>
+                    </div>
                     <video id="videoPlayer" controls></video>
                 </div>
                 <div class="video-wrapper">
@@ -71,4 +82,3 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
