@@ -104,7 +104,6 @@ cropButton.addEventListener('click', () => {
 
         downloadLink.href = url;
         downloadLink.classList.remove('hidden');
-        resultContainer.appendChild(downloadLink);
         
         showStatus('Cropping complete!', 'success');
         cropButton.disabled = false;
