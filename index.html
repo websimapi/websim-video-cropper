@@ -51,19 +51,21 @@
             </div>
 
             <div class="video-section">
-                <div class="video-wrapper" id="videoContainer">
+                <div class="video-wrapper">
                     <h3>Original Video</h3>
-                    <div id="selectionBox" class="hidden">
-                        <div class="handle" data-handle="nw"></div>
-                        <div class="handle" data-handle="n"></div>
-                        <div class="handle" data-handle="ne"></div>
-                        <div class="handle" data-handle="w"></div>
-                        <div class="handle" data-handle="e"></div>
-                        <div class="handle" data-handle="sw"></div>
-                        <div class="handle" data-handle="s"></div>
-                        <div class="handle" data-handle="se"></div>
+                    <div id="videoContainer">
+                        <video id="videoPlayer" controls></video>
+                        <div id="selectionBox" class="hidden">
+                            <div class="handle" data-handle="nw"></div>
+                            <div class="handle" data-handle="n"></div>
+                            <div class="handle" data-handle="ne"></div>
+                            <div class="handle" data-handle="w"></div>
+                            <div class="handle" data-handle="e"></div>
+                            <div class="handle" data-handle="sw"></div>
+                            <div class="handle" data-handle="s"></div>
+                            <div class="handle" data-handle="se"></div>
+                        </div>
                     </div>
-                    <video id="videoPlayer" controls></video>
                 </div>
                 <div class="video-wrapper">
                     <h3>Cropped Result</h3>

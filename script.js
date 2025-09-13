@@ -142,32 +142,66 @@ function showStatus(message, type) {
 
 // --- Interactive Crop Selection Logic ---
 
-function getScaleFactors() {
+function getVideoLayout() {
     if (!videoPlayer.videoWidth || !videoPlayer.clientWidth) {
-        return { scaleX: 1, scaleY: 1 };
+        return {
+            scaleX: 1, scaleY: 1,
+            offsetX: 0, offsetY: 0,
+            renderedWidth: videoPlayer.clientWidth,
+            renderedHeight: videoPlayer.clientHeight
+        };
     }
+
+    const videoRatio = videoPlayer.videoWidth / videoPlayer.videoHeight;
+    const containerRatio = videoPlayer.clientWidth / videoPlayer.clientHeight;
+
+    let renderedWidth, renderedHeight, offsetX, offsetY;
+
+    if (videoRatio > containerRatio) {
+        // Video is wider than container (letterboxed top/bottom)
+        renderedWidth = videoPlayer.clientWidth;
+        renderedHeight = renderedWidth / videoRatio;
+        offsetX = 0;
+        offsetY = (videoPlayer.clientHeight - renderedHeight) / 2;
+    } else {
+        // Video is taller than container (pillarboxed left/right)
+        renderedHeight = videoPlayer.clientHeight;
+        renderedWidth = renderedHeight * videoRatio;
+        offsetY = 0;
+        offsetX = (videoPlayer.clientWidth - renderedWidth) / 2;
+    }
+
     return {
-        scaleX: videoPlayer.videoWidth / videoPlayer.clientWidth,
-        scaleY: videoPlayer.videoHeight / videoPlayer.clientHeight,
+        scaleX: videoPlayer.videoWidth / renderedWidth,
+        scaleY: videoPlayer.videoHeight / renderedHeight,
+        offsetX,
+        offsetY,
+        renderedWidth,
+        renderedHeight
     };
 }
 
 function updateInputsFromSelectionBox() {
-    const { scaleX, scaleY } = getScaleFactors();
-    cropX.value = Math.round(selectionBox.offsetLeft * scaleX);
-    cropY.value = Math.round(selectionBox.offsetTop * scaleY);
-    cropWidth.value = Math.round(selectionBox.offsetWidth * scaleX);
-    cropHeight.value = Math.round(selectionBox.offsetHeight * scaleY);
+    const layout = getVideoLayout();
+    const cropXValue = Math.round((selectionBox.offsetLeft - layout.offsetX) * layout.scaleX);
+    const cropYValue = Math.round((selectionBox.offsetTop - layout.offsetY) * layout.scaleY);
+    const cropWidthValue = Math.round(selectionBox.offsetWidth * layout.scaleX);
+    const cropHeightValue = Math.round(selectionBox.offsetHeight * layout.scaleY);
+
+    cropX.value = Math.max(0, cropXValue);
+    cropY.value = Math.max(0, cropYValue);
+    cropWidth.value = Math.min(videoPlayer.videoWidth - cropX.value, cropWidthValue);
+    cropHeight.value = Math.min(videoPlayer.videoHeight - cropY.value, cropHeightValue);
 }
 
 function updateSelectionBoxFromInputs() {
     if (!videoPlayer.src) return;
-    const { scaleX, scaleY } = getScaleFactors();
-
-    const x = parseInt(cropX.value, 10) / scaleX;
-    const y = parseInt(cropY.value, 10) / scaleY;
-    const w = parseInt(cropWidth.value, 10) / scaleX;
-    const h = parseInt(cropHeight.value, 10) / scaleY;
+    const layout = getVideoLayout();
+    
+    const x = (parseInt(cropX.value, 10) / layout.scaleX) + layout.offsetX;
+    const y = (parseInt(cropY.value, 10) / layout.scaleY) + layout.offsetY;
+    const w = parseInt(cropWidth.value, 10) / layout.scaleX;
+    const h = parseInt(cropHeight.value, 10) / layout.scaleY;
 
     selectionBox.style.left = `${x}px`;
     selectionBox.style.top = `${y}px`;
@@ -178,25 +212,25 @@ function updateSelectionBoxFromInputs() {
 
 // Update selection box when manual inputs change
 [cropX, cropY, cropWidth, cropHeight].forEach(input => {
-    input.addEventListener('change', updateSelectionBoxFromInputs);
+    input.addEventListener('input', updateSelectionBoxFromInputs);
 });
 videoPlayer.addEventListener('resize', updateSelectionBoxFromInputs);
 window.addEventListener('resize', updateSelectionBoxFromInputs);
 
 
 videoContainer.addEventListener('mousedown', (e) => {
-    // Don't do anything if we click a button or control inside the container
-    if (e.target.closest('button, input, a, .handle, #selectionBox')) return;
+    // We only want to draw on the video itself, not the container
+    if (e.target !== videoPlayer) return;
     
-    // Prevent default browser actions, like text selection
     e.preventDefault();
 
     selectionBox.classList.remove('hidden');
     isDrawing = true;
 
-    const rect = videoContainer.getBoundingClientRect();
-    startX = e.clientX - rect.left;
-    startY = e.clientY - rect.top;
+    const rect = videoPlayer.getBoundingClientRect();
+    const containerRect = videoContainer.getBoundingClientRect();
+    startX = e.clientX - containerRect.left;
+    startY = e.clientY - containerRect.top;
 
     selectionBox.style.left = `${startX}px`;
     selectionBox.style.top = `${startY}px`;
@@ -237,35 +271,43 @@ document.addEventListener('mousemove', (e) => {
     e.preventDefault();
 
     const rect = videoContainer.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    let mouseX = e.clientX - rect.left;
+    let mouseY = e.clientY - rect.top;
+
+    const layout = getVideoLayout();
+    const minX = layout.offsetX;
+    const minY = layout.offsetY;
+    const maxX = layout.offsetX + layout.renderedWidth;
+    const maxY = layout.offsetY + layout.renderedHeight;
+
+    // Clamp mouse coordinates to the visible video area
+    mouseX = Math.max(minX, Math.min(mouseX, maxX));
+    mouseY = Math.max(minY, Math.min(mouseY, maxY));
 
     if (isDrawing) {
-        const width = mouseX - startX;
-        const height = mouseY - startY;
-        
-        if (width >= 0) {
-            selectionBox.style.width = `${width}px`;
-        } else {
-            selectionBox.style.left = `${mouseX}px`;
-            selectionBox.style.width = `${-width}px`;
-        }
+        // Clamp start coordinates too
+        const clampedStartX = Math.max(minX, Math.min(startX, maxX));
+        const clampedStartY = Math.max(minY, Math.min(startY, maxY));
 
-        if (height >= 0) {
-            selectionBox.style.height = `${height}px`;
-        } else {
-            selectionBox.style.top = `${mouseY}px`;
-            selectionBox.style.height = `${-height}px`;
-        }
+        const left = Math.min(mouseX, clampedStartX);
+        const top = Math.min(mouseY, clampedStartY);
+        const width = Math.abs(mouseX - clampedStartX);
+        const height = Math.abs(mouseY - clampedStartY);
+        
+        selectionBox.style.left = `${left}px`;
+        selectionBox.style.top = `${top}px`;
+        selectionBox.style.width = `${width}px`;
+        selectionBox.style.height = `${height}px`;
+
     } else if (isDragging) {
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
         let newLeft = startLeft + dx;
         let newTop = startTop + dy;
 
-        // Constrain to video container bounds
-        newLeft = Math.max(0, Math.min(newLeft, videoContainer.clientWidth - selectionBox.offsetWidth));
-        newTop = Math.max(0, Math.min(newTop, videoContainer.clientHeight - selectionBox.offsetHeight));
+        // Constrain to video render bounds
+        newLeft = Math.max(layout.offsetX, Math.min(newLeft, layout.offsetX + layout.renderedWidth - selectionBox.offsetWidth));
+        newTop = Math.max(layout.offsetY, Math.min(newTop, layout.offsetY + layout.renderedHeight - selectionBox.offsetHeight));
 
         selectionBox.style.left = `${newLeft}px`;
         selectionBox.style.top = `${newTop}px`;
@@ -286,11 +328,11 @@ document.addEventListener('mousemove', (e) => {
             newTop = startTop + dy;
         }
         
-        // Boundary checks
-        if(newLeft < 0) { newWidth += newLeft; newLeft = 0; }
-        if(newTop < 0) { newHeight += newTop; newTop = 0; }
-        if(newLeft + newWidth > videoContainer.clientWidth) { newWidth = videoContainer.clientWidth - newLeft; }
-        if(newTop + newHeight > videoContainer.clientHeight) { newHeight = videoContainer.clientHeight - newTop; }
+        // Boundary checks against rendered video
+        if(newLeft < layout.offsetX) { newWidth += newLeft - layout.offsetX; newLeft = layout.offsetX; }
+        if(newTop < layout.offsetY) { newHeight += newTop - layout.offsetY; newTop = layout.offsetY; }
+        if(newLeft + newWidth > layout.offsetX + layout.renderedWidth) { newWidth = layout.offsetX + layout.renderedWidth - newLeft; }
+        if(newTop + newHeight > layout.offsetY + layout.renderedHeight) { newHeight = layout.offsetY + layout.renderedHeight - newTop; }
 
         selectionBox.style.left = `${newLeft}px`;
         selectionBox.style.top = `${newTop}px`;

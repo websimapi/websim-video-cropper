@@ -168,11 +168,19 @@ button:disabled {
 }
 
 #videoContainer {
-    padding: 0;
+    position: relative;
+    width: 100%;
+    max-height: 400px;
     background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* Hide anything outside the container */
 }
 
-#videoContainer video {
+#videoPlayer {
+    max-width: 100%;
+    max-height: 100%;
     border-radius: 8px;
     display: block;
 }
